@@ -112,6 +112,26 @@ cursor_gh "review summary is not checked" \
     "$(gh_with_body "gh pr review 1 --request-changes --body=" "Looks good, a couple of things inline")" \
     0 allow
 
+# Only a new inline comment needs a label; other comments need only the agent line.
+cursor_gh "inline comment without a label" \
+    "$(gh_with_body "gh api --method POST repos/o/r/pulls/1/comments -f body=" "$(body_for 'off by one' Cursor)")" \
+    0 deny "conventional comment"
+cursor_gh "top-level PR comment without a label" \
+    "$(gh_with_body "gh pr comment 1 --body" "$(body_for 'Merged after the manual run.' Cursor)")" \
+    0 allow
+cursor_gh "issue comment through the API without a label" \
+    "$(gh_with_body "gh api --method POST repos/o/r/issues/1/comments -f body=" "$(body_for 'Merged after the manual run.' Cursor)")" \
+    0 allow
+cursor_gh "reply through the replies endpoint without a label" \
+    "$(gh_with_body "gh api --method POST repos/o/r/pulls/1/comments/9/replies -f body=" "$(body_for 'Fixed in abc123.' Cursor)")" \
+    0 allow
+cursor_gh "reply with in_reply_to without a label" \
+    "$(gh_with_body "gh api --method POST repos/o/r/pulls/1/comments -F in_reply_to=9 -f body=" "$(body_for 'Fixed in abc123.' Cursor)")" \
+    0 allow
+cursor_gh "top-level comment still needs the agent line" \
+    "$(gh_with_body "gh pr comment 1 --body" "Merged after the manual run.")" \
+    0 deny "must end with"
+
 # Prints a gh api command whose heredoc is a JSON review payload.
 gh_review_json() {
     local summary="$1" inline="$2"
