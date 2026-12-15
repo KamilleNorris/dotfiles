@@ -1,4 +1,5 @@
 - In all interactions and commit messages, be extremely concise and sacrifice grammar for the sake of concision.
+- Never abbreviate words (e.g. "perf" for "performance") in text people read: tickets, PR descriptions, docs, messages. Fine in branch names, commit messages and identifiers.
 
 # Working Style
 - Propose the minimum that does the job. Offer additions as a separate question rather than bundling them in.
